@@ -8,12 +8,22 @@ pkgdesc="QNX Board Support Package For Raspberry Pi 5"
 url="https://qnx.com"
 arch="aarch64"
 license="LicenseRef-QDL-Non-Commercial AND GPL-2.0-only"
+install="$pkgname.pre-install"
 depends="qnx-libpci qnx-fs-cam qnx-libfdt qnx-libslog2 qnx-secpol"
 makedepends="qnx-libpci-dev qnx-pci-capabilities-dev"
 options="!strip !tracedeps"
+subpackages="$pkgname-openrc $pkgname-io-sock-openrc:_io-sock $pkgname-io-usb-otg-openrc:_io-usb-otg"
 source="bsp_rpi5_$_bsp_rpi5_version.qpkg::$QSC_URL/com.qnx.qnx800.bsp.hw.raspberrypi_bcm2712_rpi5/$_bsp_rpi5_version/download
-https://github.com/raspberrypi/firmware/archive/refs/tags/$_raspberrypi_firmware_release.zip
-msix-rp1-rework.patch
+        https://github.com/raspberrypi/firmware/archive/refs/tags/$_raspberrypi_firmware_release.zip
+        msix-rp1-rework.patch
+        io-sock-rpi5.initd
+        io-usb-otg-rpi5.initd
+        i2c-dwc-rpi5.initd
+        i2c-dwc-rpi5.1.confd
+        i2c-dwc-rpi5.4.confd
+        i2c-dwc-rpi5.6.confd
+        io-spi-rpi5.initd
+        io-spi-rpi5.conf
 "
 builddir="$srcdir"
 _qarch="aarch64le"
@@ -63,6 +73,34 @@ package() {
         cp -r "$_firmware_dir/$dtb" "$pkgdir"/boot/sys
     done
     cp -r "$_firmware_dir"/overlays "$pkgdir"/boot/sys
+
+    install -Dm755 "$srcdir"/i2c-dwc-rpi5.initd "$pkgdir"/etc/init.d/i2c-dwc-rpi5
+    install -Dm755 "$srcdir"/i2c-dwc-rpi5.1.confd "$pkgdir"/etc/conf.d/i2c-dwc-rpi5.1
+    install -Dm755 "$srcdir"/i2c-dwc-rpi5.4.confd "$pkgdir"/etc/conf.d/i2c-dwc-rpi5.4
+    install -Dm755 "$srcdir"/i2c-dwc-rpi5.6.confd "$pkgdir"/etc/conf.d/i2c-dwc-rpi5.6
+    ln -s i2c-dwc-rpi5 "$pkgdir"/etc/init.d/i2c-dwc-rpi5.1
+    ln -s i2c-dwc-rpi5 "$pkgdir"/etc/init.d/i2c-dwc-rpi5.4
+    ln -s i2c-dwc-rpi5 "$pkgdir"/etc/init.d/i2c-dwc-rpi5.6
+
+    install -Dm755 "$srcdir"/io-spi-rpi5.initd "$pkgdir"/etc/init.d/io-spi-rpi5
+    install -Dm644 "$srcdir"/io-spi-rpi5.conf "$pkgdir"/etc/spi/rpi5.conf
+
+}
+
+_io-sock() {
+  pkgdesc="$pkgdesc (OpenRC init scripts for io-sock)"
+  depends=""
+  install_if="$pkgname=$pkgver-r$pkgrel openrc qnx-io-sock"
+
+  install -Dm755 "$srcdir"/io-sock-rpi5.initd "$subpkgdir"/etc/init.d/io-sock-rpi5
+}
+
+_io-usb-otg() {
+  pkgdesc="$pkgdesc (OpenRC init scripts for io-usb-otg)"
+  depends=""
+  install_if="$pkgname=$pkgver-r$pkgrel openrc qnx-io-usb-otg"
+
+  install -Dm755 "$srcdir"/io-usb-otg-rpi5.initd "$subpkgdir"/etc/init.d/io-usb-otg-rpi5
 }
 
 
@@ -70,4 +108,12 @@ sha512sums="
 f9f69864cc5a33a598d5888cc691862cce19829acfb601f39b4eadd758fc62df26b6694674c612bee58addb7135739eb6af5fc0d9ef3632e590773b4f09c6c3d  bsp_rpi5_0.5.0.00738T202610301506L.qpkg
 7edf2e3c09862d58c2a5a7ab360f1b2161325709f4715b44379c7324e9e9a4884e3441371b879d926be652ee2c40b976f5b07d69c855e9253d5a59facec9763d  1.20250430.zip
 12728eaa2e419e05f08ddbee87fed7c1e06cafe13b567c3f8ee8fe32938054cf290bb1cb4c12e60702698deaad547e5722a928bde4125b8186950189a2a65e5b  msix-rp1-rework.patch
+4978fefc52797a7902943fdca1f4033fe72943e9cc471df5ac98d47718d30dd972737e012b39065d0684fda503d3c226256ec37d106edce785f712dc72c6865d  io-sock-rpi5.initd
+573273fc13580a6a4765c9297e48636bcc135ddcf4ecade301e92b77f9f3d5e5ec134465e89abbca518c4d5c356e21c67c8dcc54f2f43b38e05153d78e10d732  io-usb-otg-rpi5.initd
+4ee576fc2e183311fda21ee88c8f8d917997971ff646d48ab3346f733e0eb54830cd77cbe743e257c7d71fe06a7e6318f5c7ece5d10936fb56528e7ad3a91901  i2c-dwc-rpi5.initd
+6a97b6ba38b15ec9223574504edfbd25e0660c200d1ff2b9693465120ad8035966ba50df2d03259fbd15034a35e7a9ee318fe8a71ab290a3dcdd7431b402afe0  i2c-dwc-rpi5.1.confd
+04d0ccaa8e35d8d7acd6a6f1f3c4440ab8b45a2d1b76eb19efb82caac2bc450b15a60b0a28f47caaa6418698753c1b7ef29da82c5c73431226fcb84d4e3aca49  i2c-dwc-rpi5.4.confd
+179aeedf2845069af562e9588a6c755722954ef165a63d1ab257e6f7fcfd95eaeb94a40af3f9b215bcadfcc74d3ade4e70827335eeaf3d5b163cdacb9c799c73  i2c-dwc-rpi5.6.confd
+6eb58abf7a189fe0189b9ce79600bd18b8ba5d386c357287ece84c5a7a3a4b15c8f0300cb90b1f9239194f41910e5432fa4c7d6f3c8b830d781e7e765b570145  io-spi-rpi5.initd
+4b7102b09fb3e4d65eb945ee631bde50fad5580e8c0a5f0c95d30ae3d462efbf6a54868cf18e8a3dfa333b3d959bc6b9885732f7e766cae0d348f40c50db4030  io-spi-rpi5.conf
 "

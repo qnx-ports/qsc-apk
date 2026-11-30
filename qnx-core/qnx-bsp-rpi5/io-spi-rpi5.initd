@@ -1,0 +1,41 @@
+#!/usr/bin/openrc-run
+# vi: ft=sh
+
+: "${deprivileged_user:=root}"
+: "${deprivileged_group:=spi}"
+: "${config_file:=/etc/spi/rpi5.conf}"
+
+description="QNX SPI driver (Raspberry pi5)"
+command="/usr/bin/spi-dwc"
+command_args="-c $config_file $command_args"
+command_background="true"
+priority=21
+pidfile="/run/${SVCNAME}.pid}"
+required_files="$config_file"
+
+start_pre() {
+  msix-rp1 --mode=config 19lll
+  gpio-rp1 set 7-8 a0 pu
+  gpio-rp1 set 9-11 a0 pd
+
+  if [[ -n "$deprivileged_user" ]]; then
+    local old_command="$command"
+    local user_args=""
+    command="/usr/bin/on"
+    deprivileged_uid=$(id -u $deprivileged_user)
+    user_args="-u $deprivileged_uid"
+
+    if [[ -n "$deprivileged_group" ]]; then
+      for d_group in $deprivileged_group; do
+        group_id="$(getent group $d_group | cut -d ':' -f 3)"
+        user_args="$user_args:$group_id"
+      done
+    fi
+
+    command_args="$user_args $old_command $command_args"
+  fi
+}
+
+start_post() {
+  waitfor /dev/io-spi
+}

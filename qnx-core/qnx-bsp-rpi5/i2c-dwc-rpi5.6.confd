@@ -1,0 +1,28 @@
+msix_config="13lll,48"
+gpio_setup="38:a3:pu 39:a3:pu"
+
+# Board-specific driver options:
+# -p  physical base address (no default)
+i2c_base="0x1f00088000"
+
+# -c  I2C input clock, Hz (200000000)
+i2c_clock="200000000"
+
+# -q  interrupt event number (0xa8)
+i2c_irq="0xad"
+
+# -f  SCL timing, fast mode hi:low:fail
+#i2c_fast="4700:4700:100"
+
+# -s  SCL timing, standard mode hi:low:fall
+#i2c_std="4700:4700:100"
+
+# -h  SDA hold time in i2c_clk periods (0)
+#i2c_sda_hold="0"
+
+# -v  verbosity level (2)
+#i2c_verbose="2"
+
+# Generic i2c driver options:
+# --b  default bus speed, only 100000|400000 (100000)
+#i2c_bus_speed="100000"

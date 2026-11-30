@@ -1,0 +1,17 @@
+#!/usr/bin/openrc-run
+# vi: ft=sh
+
+description="QNX rpi5 io-usb-otg setup"
+
+depend() {
+    before io-usb-otg
+}
+
+start() {
+    ebegin "Setting up rpi pins for io-usb-otg"
+    msix-rp1 --mode=config 31e,36e
+    gpio-rp1 set 42 a2 pn
+    gpio-rp1 set 43 a2 pu
+    eend $?
+}
+

@@ -1,0 +1,18 @@
+#!/usr/bin/openrc-run
+# vi: ft=sh
+
+description="QNX rpi5 io-sock setup"
+
+depend() {
+    before io-sock
+}
+
+start() {
+    ebegin "Setting up rpi pins for io-sock"
+    # Enable RP1's MSIX ETH IRQ
+    msix-rp1 --mode=config 6
+    # config ETH_RST_N/GPIO32 pin
+    gpio-rp1 set 32 op pd dh
+    eend $?
+}
+

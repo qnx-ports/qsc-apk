@@ -1,0 +1,8 @@
+#!/bin/bash
+
+addgroup -S i2c
+addgroup -S spi
+adduser -S -D -H -h /dev/null -s /bin/nologin -G i2c -g i2c i2c
+adduser -S -D -H -h /dev/null -s /bin/nologin -G spi -g spi spi
+
+exit 0

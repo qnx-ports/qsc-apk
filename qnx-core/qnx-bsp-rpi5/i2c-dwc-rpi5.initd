@@ -1,0 +1,117 @@
+#!/usr/bin/openrc-run
+: "${deprivileged_user:=root}"
+: "${deprivileged_group:=i2c}"
+
+description="QNX I2C driver (Raspberry Pi 5)"
+command="${command:-/bin/i2c-dwc-rpi5}"
+command_args=""
+pidfile="${pidfile:-/run/${SVCNAME}.pid}"
+command_background="yes"
+
+msix_command="${msix_command:-msix-rp1}"
+gpio_command="${gpio_command:-gpio-rp1}"
+
+i2c_unit="${RC_SVCNAME#*.}"
+
+_build_args() {
+    local args=()
+
+    # single-dash first, double-dash last
+    [ -n "${i2c_base}" ]    && args+=( "-p${i2c_base}" )
+    [ -n "${i2c_clock}" ]   && args+=( "-c${i2c_clock}" )
+    [ -n "${i2c_irq}" ]     && args+=( "-q${i2c_irq}" )
+    [ -n "${i2c_fast}" ]    && args+=( "-f${i2c_fast}" )
+    [ -n "${i2c_std}" ]     && args+=( "-s${i2c_std}" )
+    [ -n "${i2c_sda_hold}" ] && args+=( "-h${i2c_sda_hold}" )
+    [ -n "${i2c_verbose}" ] && args+=( "-v${i2c_verbose}" )
+
+    [ -n "${i2c_bus_speed}" ] && args+=( "--b${i2c_bus_speed}" )
+    [ -n "${i2c_unit}" ]      && args+=( "--u${i2c_unit}" )
+
+    echo "${args[@]}"
+}
+
+_run_setup() {
+    if [ -n "${msix_config}" ]; then
+        ebegin "${SVCNAME}: configuring MSIX: ${msix_command} --mode=config ${msix_config}"
+        if ! ${msix_command} --mode=config "${msix_config}"; then
+            eend 1 "${SVCNAME}: ${msix_command} failed"
+            return 1
+        fi
+        eend 0
+    fi
+
+    if [ -n "${gpio_setup}" ]; then
+        local entry pin alt pull
+        for entry in ${gpio_setup}; do
+            IFS=: read -r pin alt pull <<< "${entry}"
+            case "${pin}" in
+                ''|*[!0-9]*)
+                    eerror "${SVCNAME}: bad gpio_setup entry '${entry}' (pin must be numeric)"
+                    return 1 ;;
+            esac
+            if [ -z "${alt}" ]; then
+                eerror "${SVCNAME}: bad gpio_setup entry '${entry}' (alt function missing)"
+                return 1
+            fi
+            ebegin "${SVCNAME}: ${gpio_command} set ${pin} ${alt}${pull:+ ${pull}}"
+            if [ -n "${pull}" ]; then
+                ${gpio_command} set "${pin}" "${alt}" "${pull}"
+            else
+                ${gpio_command} set "${pin}" "${alt}"
+            fi
+            if [ $? -ne 0 ]; then
+                eend 1 "${SVCNAME}: ${gpio_command} set ${pin} failed"
+                return 1
+            fi
+            eend 0
+        done
+    fi
+
+    return 0
+}
+
+start_pre() {
+  if [ "${SVCNAME}" = "${BASE_NAME}" ]; then
+      eerror "${SVCNAME}: cannot be started directly; it must run via an instance symlink:"
+      eerror "  ln -s ${BASE_NAME} /etc/init.d/<your-instance-name>"
+      return 1
+  fi
+
+  case "${i2c_unit}" in
+    *[!0-9]*)
+      eerror "${SVCNAME}: post value \"${i2c_unit}\" must be a numeric value"
+      return 1
+  esac
+
+  _run_setup || return 1
+
+  command_args="$(_build_args)"
+
+  if [ -z "${i2c_base}" ]; then
+      ewarn "${SVCNAME}: i2c_base is unset; driver will use its built-in default."
+  fi
+
+  if [[ -n "$deprivileged_user" ]]; then
+    local old_command="$command"
+    local user_args=""
+    command="/usr/bin/on"
+    deprivileged_uid=$(id -u $deprivileged_user)
+    user_args="-u $deprivileged_uid"
+
+    if [[ -n "$deprivileged_group" ]]; then
+      for d_group in $deprivileged_group; do
+        group_id="$(getent group $d_group | cut -d ':' -f 3)"
+        user_args="$user_args:$group_id"
+      done
+    fi
+
+    command_args="$user_args $old_command $command_args"
+  fi
+
+  return 0
+}
+
+start_post() {
+  waitfor "/dev/i2c${i2c_unit}"
+}
