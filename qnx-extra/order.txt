@@ -3,14 +3,11 @@ qnx-devh
 qnx-fd-notify
 qnx-hid
 qnx-keyboard
-#qnx-libgbm
 qnx-memstream
 qnx-screen
-#qnx-screen-rpi
-#qnx-ncurses
-#qnx-sensor-framework
 qnx-usb
 qnx-devu-hcd-dwc3-xhci
 qnx-vncserv
 qnx-debugtools
+qnx-io-sock-qwdi-rpi5
 qnx-wpa-supplicant
