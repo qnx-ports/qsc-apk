@@ -118,3 +118,5 @@ com.qnx.qnx800.target.drivers.dma/0.0.1.00443T202311201012L
 com.qnx.qnx800.target.bsp.i2c/1.0.0.00043T202605220102L
 #qnx-bsp-rpi5
 com.qnx.qnx800.bsp.hw.raspberrypi_bcm2712_rpi5/0.5.0.00738T202610301506L
+#qnx-firmware-brcm80211-rpi5
+com.qnx.qnx800.target.driver.cypress_dhd_sdio/0.0.4.00003T202510060827L

@@ -47,3 +47,4 @@ qnx-spi
 qnx-dma
 qnx-i2c
 qnx-bsp-rpi5
+qnx-firmware-brcm80211-rpi5
