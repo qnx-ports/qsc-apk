@@ -24,3 +24,5 @@ com.qnx.qnx800.target.screen.vncserv/4.2.1.00115T202610020016L
 com.qnx.qnx800.target.utils.debugtools/0.2.0.06031T202610011839L
 #qnx-io-sock-qwdi-rpi5
 com.qnx.qnx800.target.driver.cypress_dhd_sdio_rpi5_2_11/0.3.0.00007T202609181234L
+#qnx-wpa-supplicant
+com.qnx.qnx800.target.net.wpa_supplicant_2.11.iosock/0.0.6.00014T202605060705L

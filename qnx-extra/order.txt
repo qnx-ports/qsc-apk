@@ -10,3 +10,4 @@ qnx-devu-hcd-dwc3-xhci
 qnx-vncserv
 qnx-debugtools
 qnx-io-sock-qwdi-rpi5
+qnx-wpa-supplicant
