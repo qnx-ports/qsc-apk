@@ -1,7 +1,7 @@
 # Maintainer: Aaron Bassett <abassett@qnx.com>
 pkgname="qnx-io-sock-qwdi-rpi5"
 pkgver=8.0.6
-_cypress_dhd_sdio_ver="0.3.0.00006T202607281203L"
+_cypress_dhd_sdio_ver="0.3.0.00007T202609181234L"
 pkgrel=0
 pkgdesc="io-sock wireless driver for RPI 5"
 url="https://qnx.com"
@@ -47,6 +47,6 @@ dbg() {
 
 
 sha512sums="
-0cb95a954fd7eaf847d44c285209e9f4006c25da7ea124d5119573f26252d4c506f2c1ff3056b5fab6d3d7463b2139b35af4026fb9da4c88d6a682eafd7d1bbc  com.qnx.qnx800.target.driver.cypress_dhd_sdio_rpi5_2_11-0.3.0.00006T202607281203L.qpkg
+05dca6b2c5141dc76662474f4301348f61a108dfab228a8fcf866bf4621d4bf47e2c1f313dd7d12af41e69688b84e6c85543fa9b5dfc977e50aac81eabbe94e4  com.qnx.qnx800.target.driver.cypress_dhd_sdio_rpi5_2_11-0.3.0.00007T202609181234L.qpkg
 68f912136790782e2a8efb70d45c5894de90b2ced787db41f8b2d2b6d54f9491f6f3d0cabab16efa78c356e2ed9ea13d42f812dbd7caa440566ab82dd8e13a8c  qwdi_wifi_rpi5.conf
 "
