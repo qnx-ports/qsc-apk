@@ -15,6 +15,7 @@ subpackages="
     $pkgname-static
     $pkgname-dev
     qnx-io-usb-otg:io-usb-otg
+    qnx-io-usb-otg-openrc
     qnx-devu-hcd-echi:devu-ehci
     qnx-devu-hcd-ohci:devu-ohci
     qnx-devu-hcd-uhci:devu-uhci
@@ -22,6 +23,8 @@ subpackages="
     $pkgname-utils:utils
 "
 source="qnx-usb_$_usb_base_version.qpkg::$QSC_URL/com.qnx.qnx800.target.usb.base/$_usb_base_version/download
+        io-usb-otg.initd
+        io-usb-otg.confd
 "
 builddir="$srcdir"
 
@@ -50,6 +53,9 @@ package() {
 
     #TODO: usb client support
     rm "$pkgdir"/usr/bin/devu-umass_client-block*
+
+    install -Dm755 "$srcdir"/io-usb-otg.initd "$pkgdir"/etc/init.d/io-usb-otg
+    install -Dm755 "$srcdir"/io-usb-otg.confd "$pkgdir"/etc/conf.d/io-usb-otg
 }
 
 dbg() {
@@ -93,4 +99,6 @@ devu-xhci() {
 
 sha512sums="
 99c8d7a23a39e4635ea0a4a9237c969a62f2ec6e24ec86e64d3d53200b3cb19ab129b234c94e48b37c137c46f23f72a45ae426cd87dffb48fb95a45327fabffa  qnx-usb_0.1.0.00060T202605201516L.qpkg
+219f79cce2470688f78898a28c0cb3b90a27eb7ade4042f54feaed37b252b79468a5dad939debd4504a610ecf91a0d880e5211b5980bcf17d6ed79f80ea51de4  io-usb-otg.initd
+b5c41442ccf45f2ee6def9a09d753a4ff1620bd8e312d324bee4f6f09ea492249717fc47a950f6f4bc84bab0c72471caa47b78ca3cc8744fd763d71e825e3b57  io-usb-otg.confd
 "

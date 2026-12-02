@@ -1,0 +1,16 @@
+#!/usr/bin/openrc-run
+# vi: ft=sh
+
+description="QNX io-usb-otg"
+
+command="/usr/bin/io-usb-otg"
+command_args="$command_args"
+command_background="true"
+priority=21
+pidfile="/var/run/io_usb_otg.pid"
+
+start() {
+	default_start
+	ewaitfile 10 /dev/usb/io-usb-otg
+}
+
