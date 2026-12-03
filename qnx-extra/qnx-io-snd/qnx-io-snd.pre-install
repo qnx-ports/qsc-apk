@@ -1,0 +1,6 @@
+#!/bin/bash
+
+addgroup -S audio
+adduser -S -D -H -h /dev/null -s /bin/nologin -G audio -g audio audio
+
+exit 0

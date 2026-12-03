@@ -26,3 +26,7 @@ com.qnx.qnx800.target.utils.debugtools/0.2.0.06031T202610011839L
 com.qnx.qnx800.target.driver.cypress_dhd_sdio_rpi5_2_11/0.3.0.00007T202609181234L
 #qnx-wpa-supplicant
 com.qnx.qnx800.target.net.wpa_supplicant_2.11.iosock/0.0.6.00014T202605060705L
+#qnx-io-snd
+com.qnx.qnx800.target.sound.io_snd/1.0.0.00247T202506201141L
+#qnx-io-snd-usb
+com.qnx.qnx800.target.sound.usb/1.0.0.00247T202506201141L

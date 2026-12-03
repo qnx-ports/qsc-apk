@@ -1,0 +1,47 @@
+# Maintainer: Aaron Bassett <abassett@qnx.com>
+pkgname="qnx-io-snd-usb"
+pkgver=8.0.6
+_qpkg_name="com.qnx.qnx800.target.sound.usb"
+_qpkg_ver="1.0.0.00247T202506201141L"
+pkgrel=0
+pkgdesc="QNX sound - USB Audio Class Driver"
+url="https://qnx.com"
+arch="all"
+license="LicenseRef-QDL-Non-Commercial"
+options="!strip !tracedeps"
+subpackages="$pkgname-dbg"
+depends="qnx-libpci"
+source="$_qpkg_name-$_qpkg_ver.qpkg::$QSC_URL/$_qpkg_name/$_qpkg_ver/download"
+builddir="$srcdir"
+
+prepare() {
+    for qpkg in *.qpkg; do
+        tar xf $qpkg
+    done
+}
+
+package() {
+    mkdir -p "$pkgdir"/usr/lib
+    mkdir -p "$pkgdir"/etc/sound
+
+    _qarch=$CARCH
+    if [[ $CARCH == "aarch64" ]]; then
+        _qarch=aarch64le
+    fi
+    
+    echo "Moving arch-specific ($_qarch) files"
+    cp -r "$srcdir"/target/qnx/$_qarch/lib/* "$pkgdir"/usr/lib
+
+    echo "Moving etc files"
+    mv "$srcdir"/target/qnx/etc/system/config/sound/io_snd_usb.conf "$pkgdir"/etc/sound/io_snd_usb.conf
+}
+
+dbg() {
+    amove usr/lib/dll/*.sym
+}
+
+
+
+sha512sums="
+6ec7a28c230280bb62d4e1cef6bf5a89d12df969db14a32f97cf0c6d8d60e1a433210c326efb13208623296ab916aea2846b4b3ce94db2d1d20fdd7c4498371d  com.qnx.qnx800.target.sound.usb-1.0.0.00247T202506201141L.qpkg
+"

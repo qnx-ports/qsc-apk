@@ -1,0 +1,70 @@
+pkgname="qnx-io-snd"
+pkgver=8.0.6
+_io_snd_version=1.0.0.00247T202506201141L
+pkgrel=0
+pkgdesc="QNX sound - Audio driver"
+url="https://qnx.com"
+arch="all"
+license="LicenseRef-QDL-Non-Commercial"
+options="!strip"
+subpackages="$pkgname-dbg $pkgname-dev $pkgname-utils $pkgname-openrc"
+depends="qnx-secpol qnx-libslog2"
+makedepends="qnx-alsa"
+install="$pkgname.pre-install"
+source="
+    io_snd_$_io_snd_version.qpkg::$QSC_URL/com.qnx.qnx800.target.sound.io_snd/$_io_snd_version/download
+    io-snd.initd
+"
+builddir="$srcdir"
+
+prepare() {
+    for qpkg in *.qpkg; do
+         tar xf $qpkg
+    done
+}
+
+package() {
+    mkdir -p "$pkgdir"
+    echo "Moving universal headers"
+    cp -r "$srcdir"/target/qnx/usr "$pkgdir"/
+
+    _qarch=$CARCH
+    if [[ $CARCH == "aarch64" ]]; then
+        _qarch=aarch64le
+    fi
+    
+    echo "Moving arch-specific ($_qarch) files"
+    cp -r "$srcdir"/target/qnx/$_qarch/* "$pkgdir"/
+
+    echo "Relocating bin and lib for a merged /usr"
+    mkdir -p "$pkgdir"/usr/{bin,lib}
+    mv "$pkgdir"/sbin/* "$pkgdir"/usr/bin/
+    rmdir "$pkgdir"/sbin
+    mv "$pkgdir"/lib/* "$pkgdir"/usr/lib/
+    rmdir "$pkgdir"/lib
+
+    install -Dm755 "$srcdir"/io-snd.initd "$pkgdir"/etc/init.d/io-snd
+}
+
+dev() {
+    default_dev
+}
+
+dbg() {
+    amove usr/bin/*.sym
+    amove usr/lib/*.sym
+}
+
+utils() {
+    depends="qnx-alsa qnx-libslog2"
+    amove usr/bin/snd_info
+    amove usr/bin/wave
+    amove usr/bin/waverec
+}
+
+
+
+sha512sums="
+e83beb77b81084f40a8549659e2e090690c98080e4c669836e4f8ab66c87cafa68aea471c2ffd532c342c3386015309419db136b009864a55d72087f9f8969c8  io_snd_1.0.0.00247T202506201141L.qpkg
+afd689d5c17d68d9816f3e55cc0b79880f48ea1c6f013b979b2797934789992b9de97962f15ca9763392c8a7ff240d9225649260e9862b77105a6bdcace61a6d io-snd.initd
+"

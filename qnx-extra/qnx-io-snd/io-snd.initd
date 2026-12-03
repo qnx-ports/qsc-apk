@@ -1,0 +1,37 @@
+#!/usr/bin/openrc-run
+# vi: ft=sh
+
+: "${deprivileged_user:=root}"
+: "${deprivileged_groups:=audio}"
+: "${config_file:=/etc/sound/io-snd.conf}"
+
+description="QNX Sound Manager"
+command="/usr/bin/io-snd"
+command_args="-c $config_file $command_args"
+command_background="true"
+priority=21
+pidfile="/run/${SVCNAME}.pid}"
+required_files="$config_file"
+
+start_pre() {
+  if [[ -n "$deprivileged_user" ]]; then
+    local old_command="$command"
+    local user_args=""
+    command="/usr/bin/on"
+    deprivileged_uid=$(id -u $deprivileged_user)
+    user_args="-u $deprivileged_uid"
+
+    if [[ -n "$deprivileged_groups" ]]; then
+      for d_group in $deprivileged_groups; do
+        group_id="$(getent group $d_group | cut -d ':' -f 3)"
+        user_args="$user_args:$group_id"
+      done
+    fi
+
+    command_args="$user_args $old_command $command_args"
+  fi
+}
+
+start_post() {
+  waitfor /dev/snd
+}

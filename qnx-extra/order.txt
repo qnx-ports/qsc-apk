@@ -11,3 +11,5 @@ qnx-vncserv
 qnx-debugtools
 qnx-io-sock-qwdi-rpi5
 qnx-wpa-supplicant
+qnx-io-snd
+qnx-io-snd-usb
